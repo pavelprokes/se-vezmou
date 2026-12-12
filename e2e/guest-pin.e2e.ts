@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Page } from "@playwright/test";
 import { apiRequest, HOSTS } from "./hosts";
-import { tenant } from "./rsvp";
+import { skipEnvelope, tenant } from "./rsvp";
 import { tenantUrl } from "./support/admin";
 import { seedHouseholds, seedSite } from "./support/guests";
 import { randomIp, withDb } from "./support/db";
@@ -365,6 +365,7 @@ test.describe("heslo na celý web", () => {
       return r.rows[0].invite_code;
     });
     await page.goto(tenantUrl(site.slug, `/p/${code}`));
+    await skipEnvelope(page);
     await expect(page.getByRole("heading", { name: "Jan Novák" })).toBeVisible();
     await expect(page.getByText("Svatební obřad").first()).toBeVisible();
 

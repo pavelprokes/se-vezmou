@@ -4,6 +4,8 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { SITE_NAMESPACES } from "@/components/site/context";
 import { FreeAddress } from "@/components/site/free-address";
+import { InviteEnvelope } from "@/components/site/invite-envelope";
+import { inviteEnvelopeProps } from "@/components/site/invite-envelope-props";
 import { LockedSite } from "@/components/site/locked-site";
 import { SiteUnlockedFocus } from "@/components/site/pin-gate";
 import { SiteRenderer } from "@/components/site/site-renderer";
@@ -17,7 +19,7 @@ import { isAddressFree } from "@/site/free-address-state";
 import { formatDateRange } from "@/site/format";
 import { pick } from "@/site/i18n-text";
 import { loadGuestContext } from "@/site/guest-context";
-import { eventsForGuest, invitePath } from "@/site/invite";
+import { ENVELOPE_PARAM, eventsForGuest, invitePath } from "@/site/invite";
 import { readInvite } from "@/site/tenant-request";
 import { languageAlternates, originFromHeaders } from "@/site/origin";
 import { siteUrl } from "@/lib/site";
@@ -154,8 +156,11 @@ export default async function TenantSite({ params, searchParams }: Props) {
   const content = state.content;
   const guest = await loadGuestContext(slug, loaded.locale);
   const t = await getTranslator(loaded.locale, SITE_NAMESPACES);
+  // Obálka pozvánky jen pro hosta, kterého sem právě poslal jeho osobní odkaz (platný kód v cookie).
+  const envelope = guest?.invite && (await searchParams)[ENVELOPE_PARAM] === "1";
   return (
     <>
+      {envelope ? <InviteEnvelope {...inviteEnvelopeProps(content, loaded.locale, t)} /> : null}
       <SiteUnlockedFocus />
       <SiteRenderer
         content={

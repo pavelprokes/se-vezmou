@@ -17,7 +17,7 @@ Stav k 4. 10. 2026, `main` = `32a5ddc` (první verze auditu 3. 10. nad `092efad`
 
 ## A2. Pozvánky a plánovací nástroje
 
-- 🟡 **Online pozvánky.** Veřejný web, odkaz a QR na obrazovce „Hotovo“, tisknutelné PDF oznámení s QR a PINem (`src/wizard/pdf/announcement.ts`), PIN brána (`src/components/site/pin-gate.tsx`). Doručení e-mailem není.
+- 🟡 **Online pozvánky.** Veřejný web, odkaz a QR na obrazovce „Hotovo“, tisknutelné PDF oznámení s QR a PINem (`src/wizard/pdf/announcement.ts`), PIN brána (`src/components/site/pin-gate.tsx`). Doručení e-mailem není. Osobní odkaz domácnosti (`/p/<kód>`) hosta přivítá animovanou obálkou pozvánky (`src/components/site/invite-envelope.tsx`, jen CSS, při omezeném pohybu se neukáže).
 - ✅ **Sdílení přes WhatsApp, SMS, e-mail.** `src/components/share-links.tsx` (obrazovka „Hotovo“ průvodce a přehled ve správě).
 - ❌ **Zasedací pořádek.**
 - ❌ **Rozpočet a checklist.**
@@ -79,7 +79,7 @@ Každý blok má `anchor`, `enabled`, `position`, `sensitive`. Společné prvky:
   - Všechny lhůty čekají na právní schválení (`docs/security-privacy.md` §5.3, §11).
 - ✅ **Lhůty podle zadání** (migrace `20261017120000_retention_periods.sql`): web 12 měsíců po svatbě, údaje hostů 3 měsíce, dieta 30 dní, pak archiv jen pro správce (export, fotky) a smazání. Před smazáním e-mail s odkazem na export ve správě (CSV v příloze záměrně ne: e-mail by nesl osobní údaje hostů, rozhodnutí 4. 10. 2026); blížící se mazání ukazuje i přehled správy. Po smazání údajů hostů nejde založit novou domácnost (zmizela by při údržbě). Svatby archivované podle dřívějších 90 dní zůstávají archivované (migrace je zpět nezveřejňuje) a svatby bez data mají lhůtu hostů od archivace jako dosud. Lhůty dál čekají na právníka.
 - ✅ **Osobní údaje hostů.** Postgres, schéma `se_vezmou` (tabulky v A1); fotky v R2 pod `{wedding_id}/`.
-- ✅ **Animace.** Žádná knihovna (ani framer-motion). Jen CSS: `site-rise`, lišta a hover v Eukalyptu; přechody mezi stránkami úvodního webu přes `@view-transition` (`src/app/h/marketing/[locale]/transitions.css`). Ilustrace hera s `art-draw`/`art-float` nahrazena živým náhledem (#61). Globální `prefers-reduced-motion` v `src/app/globals.css`.
+- ✅ **Animace.** Žádná knihovna (ani framer-motion). Jen CSS: `site-rise`, lišta a hover v Eukalyptu; přechody mezi stránkami úvodního webu přes `@view-transition` (`src/app/h/marketing/[locale]/transitions.css`). Ilustrace hera s `art-draw`/`art-float` nahrazena živým náhledem (#61). Obálka pozvánky na osobním odkazu (`invite-envelope.css`, 3D otočení chlopně) je taky jen CSS. Globální `prefers-reduced-motion` v `src/app/globals.css`.
 
 ## Souhrn pro část B
 

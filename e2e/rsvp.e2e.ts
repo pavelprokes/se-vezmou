@@ -1,5 +1,5 @@
 import { HOSTS } from "./hosts";
-import { choose, identify, openRsvp, rsvpSection, send, tenant } from "./rsvp";
+import { choose, identify, openInvite, openRsvp, rsvpSection, send, tenant } from "./rsvp";
 import { exhaustRateLimit, uniqueTag } from "./support/db";
 import { readMails, waitForMail } from "./support/mail";
 import {
@@ -763,7 +763,7 @@ test.describe("osobní odkaz domácnosti (QR na pozvánce)", () => {
     await page.goto(tenant("/en"));
     await expect(page.getByText("Wedding dinner").first()).toBeVisible();
 
-    await page.goto(tenant(`/p/${inviteCode}`));
+    await openInvite(page, inviteCode);
     await expect(page).toHaveURL(/\/en#potvrdit-ucast$/);
     const section = rsvpSection(page);
     await expect(section.getByRole("heading", { name: "John Smith" })).toBeVisible();
@@ -802,7 +802,7 @@ test.describe("osobní odkaz domácnosti (QR na pozvánce)", () => {
     // první panel čeká na zadání jména, ve druhém host otevře odkaz Novákových
     const first = await page.context().newPage();
     await openRsvp(first);
-    await page.goto(tenant(`/p/${inviteCode}`));
+    await openInvite(page, inviteCode);
     await expect(rsvpSection(page).getByRole("heading", { name: "Jan Novák" })).toBeVisible();
 
     // v prvním panelu ověří jiné jméno: platí to novější
@@ -814,6 +814,43 @@ test.describe("osobní odkaz domácnosti (QR na pozvánce)", () => {
     await send(first);
     await expect(section.getByRole("status")).toContainText("Děkujeme");
     expect((await w.state()).responses.map((r) => r.household_id)).toEqual([householdId]);
+  });
+
+  test("osobní odkaz přivítá hosta obálkou pozvánky, bez pohybu jde rovnou na web", async ({
+    page,
+    wedding,
+  }) => {
+    const w = await wedding();
+    const { inviteCode } = await w.addHousehold("Novákovi", [{ name: "Jan Novák" }]);
+
+    await page.goto(tenant(`/p/${inviteCode}`));
+    const envelope = page.getByRole("dialog", { name: "Máte pozvánku" });
+    await expect(envelope).toBeVisible();
+    // parametr obálky stránka hned smaže: obnovení ani sdílená adresa ji znovu neukáže
+    await expect(page).toHaveURL(/klara-a-matej\.localhost:\d+\/#potvrdit-ucast$/);
+    await expect(envelope).toContainText("Srdečně vás zveme na naši svatbu");
+    const open = envelope.getByRole("button", { name: "Otevřít pozvánku" });
+    await expect(open).toBeFocused();
+    await open.click();
+    const next = envelope.getByRole("button", { name: "Pokračovat" });
+    await expect(next).toBeFocused();
+    await next.click();
+    await expect(envelope).toBeHidden();
+    await expect(rsvpSection(page).getByRole("heading", { name: "Jan Novák" })).toBeVisible();
+
+    await page.reload();
+    await expect(page.locator("dialog.site-invite")).toHaveCount(0);
+
+    // web bez osobního odkazu obálku neukáže ani s parametrem v adrese
+    await page.context().clearCookies();
+    await page.goto(tenant("/?obalka=1"));
+    await expect(page.locator("dialog.site-invite")).toHaveCount(0);
+
+    // omezený pohyb v systému (test-plan MAN-09): obálka se neotevře, host je rovnou na webu
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto(tenant(`/p/${inviteCode}`));
+    await expect(rsvpSection(page).getByRole("heading", { name: "Jan Novák" })).toBeVisible();
+    await expect(page.locator("dialog.site-invite")).toBeHidden();
   });
 
   test("neplatný kód jen přesměruje na úvod, nic neprozradí", async ({ page, wedding }) => {
@@ -831,7 +868,7 @@ test.describe("osobní odkaz domácnosti (QR na pozvánce)", () => {
       { name: "Jan Novák", events: ["obrad"] },
     ]);
     await w.closeNow();
-    await page.goto(tenant(`/p/${inviteCode}`));
+    await openInvite(page, inviteCode);
     await expect(page.getByText("Svatební obřad").first()).toBeVisible();
     await expect(page.getByText("Svatební hostina")).toHaveCount(0);
   });

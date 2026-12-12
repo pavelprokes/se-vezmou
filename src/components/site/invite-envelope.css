@@ -1,0 +1,300 @@
+/*
+ * Obálka pozvánky pro hosta z osobního odkazu (invite-envelope.tsx). Jen CSS, bez knihovny: chlopeň se otočí
+ * kolem horní hrany (3D), karta vyjede z kapsy a přesune se před obálku. Barvy jen z palety webu: obálka
+ * a chlopeň jsou dekor (`decor`, `decor2`, `ornament`, nenesou text), karta je `bg` s textem `text`,
+ * pečeť `accent` s `onAccent` (dvojice hlídaná testem kontrastu). Obálka se při `prefers-reduced-motion:
+ * reduce` vůbec neotevře (rozhoduje komponenta), proto tu animace podmíněná nejsou.
+ */
+
+.site-invite {
+  --s-font-display: var(--font-newsreader), ui-serif, Georgia, serif;
+  --s-font-body: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --inv-w: min(86vw, 24rem, 58dvh);
+  --inv-ease: cubic-bezier(0.45, 0, 0.2, 1);
+
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  padding: 4.5rem 1rem 2rem;
+  overflow: hidden;
+  /* jen podklady palety s hlídaným kontrastem textu (`bg`, `surface`) */
+  background: radial-gradient(120% 80% at 50% 40%, var(--s-bg), var(--s-surface));
+  color: var(--s-text);
+  font-family: var(--s-font-body);
+}
+.site-invite[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.75rem;
+}
+.site-invite::backdrop {
+  background: var(--s-bg, #fff);
+}
+html:has(.site-invite[open]) {
+  overflow: hidden;
+}
+
+.site-invite[data-template="modern"] {
+  --s-font-display: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+}
+.site-invite[data-template="statek"] {
+  --s-font-display: var(--font-statek), ui-serif, Georgia, serif;
+}
+.site-invite[data-template="vinice"] {
+  --s-font-display: var(--font-vinice), ui-serif, Georgia, serif;
+}
+.site-invite[data-template="louka"] {
+  --s-font-display: var(--font-louka), ui-serif, Georgia, serif;
+  font-synthesis: none;
+}
+.site-invite[data-template="deco"] {
+  --s-font-display: var(--font-deco), ui-serif, Georgia, serif;
+  font-synthesis: none;
+}
+
+.site-invite-skip {
+  position: absolute;
+  top: max(0.5rem, env(safe-area-inset-top));
+  right: max(0.5rem, env(safe-area-inset-right));
+  min-width: 44px;
+  min-height: 44px;
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding: 0.5rem 0.75rem;
+  color: var(--s-text);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.site-invite-skip:hover {
+  text-decoration-thickness: 2px;
+}
+.site-invite :focus-visible {
+  outline: 3px solid var(--s-focus);
+  outline-offset: 3px;
+}
+
+.site-invite-title {
+  margin: 0;
+  font-family: var(--s-font-display);
+  font-size: clamp(1.5rem, 6vw, 2rem);
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  transition: opacity 0.4s ease;
+}
+.site-invite:not([data-stage="closed"]) .site-invite-title {
+  opacity: 0;
+}
+
+/* Obálka 3 : 2; nad ní místo pro kartu, která vyjede nahoru. */
+.site-invite-envelope {
+  position: relative;
+  width: var(--inv-w);
+  aspect-ratio: 3 / 2;
+  margin-top: calc(var(--inv-w) * 0.3);
+  perspective: 70rem;
+}
+
+.site-invite-back {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 0.375rem;
+  background: var(--s-ornament);
+  box-shadow: 0 1.5rem 3rem -1.25rem rgb(0 0 0 / 0.35);
+}
+
+.site-invite-card {
+  position: absolute;
+  top: 6%;
+  right: 5%;
+  left: 5%;
+  z-index: 1;
+  display: flex;
+  height: 88%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  border-radius: min(var(--s-radius, 0.25rem), 0.5rem);
+  background: var(--s-bg);
+  padding: 6% 7%;
+  color: var(--s-text);
+  text-align: center;
+  container-type: inline-size;
+  box-shadow: 0 0.75rem 2rem -1rem rgb(0 0 0 / 0.4);
+}
+.site-invite-lead,
+.site-invite-place {
+  margin: 0;
+  color: var(--s-muted);
+  font-size: max(0.875rem, 4.6cqi);
+  line-height: 1.35;
+}
+.site-invite-names {
+  margin: 0;
+  color: var(--s-display);
+  font-family: var(--s-font-display);
+  font-size: max(1.375rem, 9.5cqi);
+  font-weight: 400;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.site-invite[data-template="modern"] .site-invite-names {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+}
+.site-invite[data-template="chateau"] .site-invite-names,
+.site-invite[data-template="deco"] .site-invite-names {
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: max(1.125rem, 7.5cqi);
+}
+.site-invite[data-template="vinice"] .site-invite-names {
+  font-style: italic;
+}
+.site-invite-amp {
+  color: var(--s-accent2);
+  font-style: italic;
+}
+.site-invite-rule {
+  width: 34%;
+  height: auto;
+  margin: 0.15em 0;
+  fill: var(--s-ornament);
+  stroke: var(--s-ornament);
+  stroke-width: 1;
+}
+.site-invite-date {
+  margin: 0;
+  font-size: max(1rem, 5.4cqi);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* Přední kapsa: tři trojúhelníky obálky v jednom tvaru (výřez do V nahoře). */
+.site-invite-pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 0 0 0.375rem 0.375rem;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--s-decor) 90%, black),
+    var(--s-decor) 45%,
+    color-mix(in srgb, var(--s-decor) 82%, white)
+  );
+  clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%);
+}
+
+/* Chlopeň: trojúhelník přes horní polovinu, otáčí se kolem horní hrany. */
+.site-invite-flap {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 3;
+  height: 60%;
+  background: linear-gradient(
+    to bottom,
+    var(--s-decor2),
+    color-mix(in srgb, var(--s-decor2) 85%, black)
+  );
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  transform-origin: top center;
+  backface-visibility: visible;
+}
+
+.site-invite-seal {
+  position: absolute;
+  top: calc(60% - 1.75rem);
+  left: calc(50% - 1.75rem);
+  z-index: 4;
+  display: grid;
+  width: 3.5rem;
+  height: 3.5rem;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--s-accent);
+  color: var(--s-onAccent);
+  font-family: var(--s-font-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  box-shadow:
+    inset 0 0 0 3px color-mix(in srgb, var(--s-accent) 70%, white),
+    0 0.35rem 0.8rem -0.2rem rgb(0 0 0 / 0.35);
+}
+
+.site-invite-actions {
+  display: flex;
+  min-height: 44px;
+  justify-content: center;
+  position: relative;
+  z-index: 5;
+}
+
+/*
+ * Otevření (≈ 2,6 s): pečeť zmizí (0–0,35 s), chlopeň se otočí (0,25–1,15 s) a v půlce otočení zapadne
+ * za kartu, karta vyjede z kapsy (0,9–1,9 s), pak se přesune před obálku a zvětší (do 2,6 s).
+ * Stav `opening` i `open` mají stejnou animaci, takže přechod mezi nimi ji nespustí znovu.
+ */
+.site-invite:not([data-stage="closed"]) .site-invite-seal {
+  animation: site-invite-seal 0.35s ease-in both;
+}
+.site-invite:not([data-stage="closed"]) .site-invite-flap {
+  animation: site-invite-flap 0.9s var(--inv-ease) 0.25s both;
+}
+.site-invite:not([data-stage="closed"]) .site-invite-card {
+  animation: site-invite-card 1.7s var(--inv-ease) 0.9s both;
+}
+
+@keyframes site-invite-seal {
+  to {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes site-invite-flap {
+  0% {
+    z-index: 3;
+    transform: rotateX(0deg);
+  }
+  49% {
+    z-index: 3;
+  }
+  50% {
+    z-index: 0;
+    background: var(--s-decor2);
+  }
+  100% {
+    z-index: 0;
+    background: color-mix(in srgb, var(--s-decor2) 80%, white);
+    transform: rotateX(180deg);
+  }
+}
+@keyframes site-invite-card {
+  0% {
+    z-index: 1;
+    transform: translateY(0) scale(1);
+  }
+  55% {
+    z-index: 1;
+    transform: translateY(-80%) scale(1);
+  }
+  56% {
+    z-index: 4;
+  }
+  100% {
+    z-index: 4;
+    transform: translateY(-30%) scale(1.12);
+  }
+}

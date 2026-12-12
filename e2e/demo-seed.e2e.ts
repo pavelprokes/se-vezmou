@@ -7,6 +7,7 @@ import type { Page } from "@playwright/test";
 import { apiRequest, HOSTS } from "./hosts";
 import { loginAs, tenantUrl, appUrl } from "./support/admin";
 import { withDb } from "./support/db";
+import { skipEnvelope } from "./rsvp";
 import { databaseUrl, E2E_SECRETS } from "./support/env";
 import { rateKey } from "../src/auth/rate-limit";
 import { expect, test } from "./support/fixtures";
@@ -343,6 +344,7 @@ test.describe("demo web: založení skriptem", () => {
       return r.rows[0].invite_code;
     });
     await page.goto(tenantUrl(SLUG, `/p/${code}`));
+    await skipEnvelope(page);
     await expect(page.getByText("Svatební obřad").first()).toBeVisible();
     await expect(page.locator("#potvrdit-ucast")).toContainText("Jana Nováková");
   });

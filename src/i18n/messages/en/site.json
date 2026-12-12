@@ -154,5 +154,13 @@
   "registry.error.locked": "Enter the PIN from the invitation to reserve a gift.",
   "registry.error.closed": "Gift reservations have ended.",
   "registry.error.limited": "Too many attempts. Please try again in a moment.",
-  "registry.error.generic": "The reservation could not be saved. Please try again."
+  "registry.error.generic": "The reservation could not be saved. Please try again.",
+  "envelope.title": "You are invited",
+  "envelope.open": "Open the invitation",
+  "envelope.skip": "Skip",
+  "envelope.invite": "We would love you to join us at our wedding",
+  "envelope.continue": "Continue",
+  "preview.envelope": "Invitation envelope",
+  "preview.envelope.on": "Show",
+  "preview.envelope.off": "No envelope"
 }

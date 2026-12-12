@@ -26,6 +26,8 @@ export interface PreviewOptions {
   phase?: string;
   unlocked?: boolean;
   fixture?: "eukalyptus" | "editorial";
+  /** Obálka pozvánky přes web (jako po otevření osobního odkazu). */
+  envelope?: boolean;
 }
 
 export function previewUrl(lang: Lang, options: PreviewOptions = {}): string {
@@ -35,6 +37,7 @@ export function previewUrl(lang: Lang, options: PreviewOptions = {}): string {
   if (options.palette) params.set("palette", options.palette);
   if (options.phase) params.set("phase", options.phase);
   if (options.unlocked) params.set("unlocked", "1");
+  if (options.envelope) params.set("envelope", "1");
   const query = params.toString();
   const path = lang === "cs" ? "/site-preview" : "/en/site-preview";
   return pageUrl(HOSTS.marketing, query ? `${path}?${query}` : path);

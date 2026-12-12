@@ -7,6 +7,12 @@ import type { PublicContent } from "./types";
  * přesměrovat po otevření a jaký program host uvidí.
  */
 
+/**
+ * Parametr adresy, se kterým osobní odkaz posílá hosta na web: ukázat obálku pozvánky
+ * (`src/components/site/invite-envelope.tsx`). Platí jen spolu s platným kódem v cookie.
+ */
+export const ENVELOPE_PARAM = "obalka";
+
 /** Cesta osobního odkazu bez jazyka; jazyk webu vybere přesměrování podle hosta. */
 export function invitePath(code: string): string {
   return `/p/${code}`;

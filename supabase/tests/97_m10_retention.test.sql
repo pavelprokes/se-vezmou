@@ -277,7 +277,8 @@ begin
 
   -- housekeeping: relace, výzvy, čítače a provozní záznamy podle nastavení
   insert into se_vezmou.analytics_event (event, locale, created_at) values ('wizard_started', 'cs', timestamptz '2025-01-01'), ('wizard_started', 'cs', timestamptz '2027-01-01');
-  insert into se_vezmou.email_log (type, recipient_hash, recipient_domain, created_at) values ('login_code', '\x01', 'example.test', timestamptz '2027-01-01');
+  -- e-mail musí být ke dni úklidu (2027-05-01) starší než lhůta 180 dní, jinak výsledek závisí na dnešním datu
+  insert into se_vezmou.email_log (type, recipient_hash, recipient_domain, created_at) values ('login_code', '\x01', 'example.test', timestamptz '2026-10-01');
   insert into se_vezmou.job_runs (job, started_at, finished_at, status) values ('lifecycle', timestamptz '2027-01-01', timestamptz '2027-01-01', 'ok');
   insert into se_vezmou.rate_limits (bucket_key, window_start, hits) values ('hk-test', timestamptz '2027-01-01', 3);
   set local role service_role;

@@ -13,7 +13,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Skilly společné pro všechny weby jsou v [knihovně skillů](https://github.com/vzdelanibudoucnosti-webs/skills), ne v tomto repozitáři. Platí pro každého agenta:
 
 - **Používej je bez vyzvání**, když úkol odpovídá jejich popisu: `cestina-marketing` na české texty, `design-md`
-  a `hallmark` na návrh nových stránek, `marketing-skills` na marketing. Přehled je v README knihovny.
+  a `hallmark` na návrh nových stránek, `marketing-skills` na marketing, `agent-skills` na bezpečnost, rychlost,
+  přístupnost, návrh API, hledání chyb a migrace. Přehled je v README knihovny.
 - **Kód piš podle `ponytail`**: nejmenší změna, která úkol celý vyřeší. Superpowers ani gstack nepoužívej.
 - **Pravidla tohoto repozitáře mají před skilly přednost.**
 - **Když skilly v session nemáš**, spusť v Claude Code `/plugin marketplace add vzdelanibudoucnosti-webs/skills`

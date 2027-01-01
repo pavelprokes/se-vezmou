@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { SITE_NAMESPACES } from "@/components/site/context";
+import { InviteEnvelope } from "@/components/site/invite-envelope";
+import { inviteEnvelopeProps } from "@/components/site/invite-envelope-props";
 import { SiteRenderer } from "@/components/site/site-renderer";
 import { isLocale, localePath, locales, type Locale } from "@/i18n/config";
 import { getTranslator } from "@/i18n/load";
@@ -30,6 +32,8 @@ interface State {
   unlocked: boolean;
   /** Fotka v úvodu (první fotografie fixtury s popiskem). */
   heroPhoto: boolean;
+  /** Obálka pozvánky přes web, jako po otevření osobního odkazu (`envelope=1`, adresa ho nemaže). */
+  envelope: boolean;
 }
 
 function readState(search: Search): State {
@@ -57,6 +61,7 @@ function readState(search: Search): State {
     phase,
     unlocked: first(search.unlocked) === "1",
     heroPhoto: first(search.heroPhoto) === "1",
+    envelope: first(search.envelope) === "1",
   };
 }
 
@@ -74,6 +79,7 @@ function query(state: State, change: Partial<State>): string {
   });
   if (next.unlocked) params.set("unlocked", "1");
   if (next.heroPhoto) params.set("heroPhoto", "1");
+  if (next.envelope) params.set("envelope", "1");
   return `?${params.toString()}`;
 }
 
@@ -212,8 +218,24 @@ export default async function SitePreview({
               },
             ]}
           />
+          <Group
+            label={t("site.preview.envelope")}
+            items={[
+              {
+                text: t("site.preview.envelope.off"),
+                href: `${base}${query(state, { envelope: false })}`,
+                current: !state.envelope,
+              },
+              {
+                text: t("site.preview.envelope.on"),
+                href: `${base}${query(state, { envelope: true })}`,
+                current: state.envelope,
+              },
+            ]}
+          />
         </ul>
       </nav>
+      {state.envelope ? <InviteEnvelope {...inviteEnvelopeProps(content, locale, t)} /> : null}
       <SiteRenderer
         content={content}
         t={t}

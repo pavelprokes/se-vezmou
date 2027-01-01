@@ -160,5 +160,13 @@
   "registry.error.locked": "Pro rezervaci zadejte PIN z oznámení.",
   "registry.error.closed": "Rezervace darů už skončila.",
   "registry.error.limited": "Příliš mnoho pokusů. Zkuste to prosím za chvíli.",
-  "registry.error.generic": "Rezervaci se nepodařilo uložit. Zkuste to prosím znovu."
+  "registry.error.generic": "Rezervaci se nepodařilo uložit. Zkuste to prosím znovu.",
+  "envelope.title": "Máte pozvánku",
+  "envelope.open": "Otevřít pozvánku",
+  "envelope.skip": "Přeskočit",
+  "envelope.invite": "Srdečně vás zveme na naši svatbu",
+  "envelope.continue": "Pokračovat",
+  "preview.envelope": "Obálka pozvánky",
+  "preview.envelope.on": "Ukázat",
+  "preview.envelope.off": "Bez obálky"
 }

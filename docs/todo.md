@@ -51,4 +51,5 @@ Stav repa je zmapovaný v `docs/audit-todo-2026-10.md`. Co už stojí, jen odšk
 - [ ] **Kvíz a hry pro hosty, rozpočet a checklist:** až po darech a zasedacím pořádku; rozmělňují pozici „nejlepší web pro hosty“.
 - [x] **Vzhled, hotovo:** přechody mezi stránkami úvodního webu (View Transitions, `prefers-reduced-motion`), nový vzhled úvodní stránky (#61).
 - [x] **Vzhled šablon webu páru:** navigace v jednom řádku (#70), klasické šablony ve vzhledu „Tiskovina“ (pruh Kdy / Kde / Odpověď pod jmény, číslované sekce, nadpis vlevo a obsah vpravo).
+- [x] **Obálka pozvánky:** host z osobního odkazu (`/p/<kód>`, QR na pozvánce) uvidí nejdřív zavřenou obálku v barvách šablony s pečetí s iniciálami; po klepnutí se otevře a vyjede karta se jmény, datem a místem, pak pokračuje k RSVP. Jen CSS (bez knihovny), nativní modální `<dialog>`, při omezeném pohybu se neukáže; ve vývojovém náhledu `/site-preview?envelope=1`.
 - [ ] **Později:** vlastní doména páru (dnes jen subdoména `jmeno-a-jmeno.se-vezmou.cz`, postup v `docs/audit-todo-2026-10.md` A5), anglický alias domény. Placená publikace a „nastavíme web s vámi“ se podle rozhodnutí o ceně nedělají.

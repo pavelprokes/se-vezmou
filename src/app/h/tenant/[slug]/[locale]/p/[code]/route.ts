@@ -9,7 +9,7 @@ import { requireEnv } from "@/env";
 import { authCreateSession, rateLimitHit, resolveSlug } from "@/lib/db/rpc";
 import { fetchInviteInfo } from "@/lib/rsvp/db";
 import { getSiteState } from "@/site/content";
-import { inviteTarget } from "@/site/invite";
+import { ENVELOPE_PARAM, inviteTarget } from "@/site/invite";
 import { originFromHeaders } from "@/site/origin";
 import { clearInvite, INVITE_PATTERN, setInvite } from "@/site/tenant-request";
 
@@ -19,7 +19,7 @@ import { clearInvite, INVITE_PATTERN, setInvite } from "@/site/tenant-request";
  * Na zamčeném webu (heslo na celý web) odkaz navíc vydá relaci hosta, jako by zadal PIN z oznámení.
  * Svatba je z hostitele (proxy ji dává do cesty, přímý požadavek na `/h/...` končí 404). Neplatný kód
  * jen přesměruje na úvod, smaže cookie s kódem (stránka zamčeného webu by jinak přesměrovávala znovu)
- * a nic neprozradí. Kód má 80 bitů, hádání nemá smysl omezovat.
+ * a nic neprozradí. Platný kód přidá `?obalka=1`: web hosta přivítá animovanou obálkou pozvánky. Kód má 80 bitů, hádání nemá smysl omezovat.
  */
 export async function GET(
   request: NextRequest,
@@ -48,6 +48,8 @@ export async function GET(
     target.searchParams.set("brana", "1");
     return NextResponse.redirect(target, 303);
   }
+  // Host z osobního odkazu uvidí na webu nejdřív obálku pozvánky (`InviteEnvelope`); parametr stránka hned smaže.
+  target.searchParams.set(ENVELOPE_PARAM, "1");
   if (state.kind === "locked") {
     const token = generateToken();
     await authCreateSession({

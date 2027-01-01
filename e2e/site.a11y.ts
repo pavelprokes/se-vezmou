@@ -61,6 +61,19 @@ test.describe("další stavy webu", () => {
     });
   }
 
+  for (const template of Object.keys(TEMPLATES) as Template[]) {
+    test(`axe: obálka pozvánky zavřená a otevřená (${template}, mobil)`, async ({ page }) => {
+      await page.setViewportSize(VIEWPORTS.mobil);
+      await page.goto(previewUrl("cs", { template, envelope: true }));
+      const envelope = page.getByRole("dialog", { name: "Máte pozvánku" });
+      await expect(envelope).toBeVisible();
+      expect(await violations(page)).toEqual([]);
+      await envelope.getByRole("button", { name: "Otevřít pozvánku" }).click();
+      await expect(envelope.getByRole("button", { name: "Pokračovat" })).toBeFocused();
+      expect(await violations(page)).toEqual([]);
+    });
+  }
+
   test("axe: web páru na hostiteli webu páru česky i anglicky, mobil", async ({ page }) => {
     await page.setViewportSize(VIEWPORTS.mobil);
     for (const path of ["/", "/en"]) {
